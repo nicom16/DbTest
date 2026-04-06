@@ -1,0 +1,83 @@
+﻿@page "/counter"
+@using DbTest.Infrastructure.EfCore.Context
+@using DbTest.Infrastructure.EfCore.DbClasses
+@using Mapster
+@using Microsoft.EntityFrameworkCore
+@rendermode InteractiveServer
+
+@inject IServiceScopeFactory ScopeFactory
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @currentCount</p>
+
+<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+
+@code {
+    private int currentCount = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        
+        using var scope = ScopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DbTestContext>();
+        var docDtos = db.Set<DocumentoDb>().ProjectToType<DocumentoDto>();
+        var query = docDtos.ToQueryString();
+        var final = await docDtos.ToListAsync();
+
+        int i = 0;
+    }
+
+    public class DocumentoDto
+    {
+        public Guid Id { get; set; }
+        public string Nome { get; set; }
+        public List<RevisioneDto> Revisioni { get; set; }
+    }
+
+    public class RevisioneDto
+    {
+        public Guid Id { get; private set; }
+        public Guid DocumentoId { get; private set; }
+        public string Motivazione { get; private set; }
+    }
+
+    private void IncrementCount()
+    {
+        currentCount++;
+        
+        using var scope = ScopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DbTestContext>();
+        
+        var doc = new DocumentoDb()
+        {
+            Id = Guid.NewGuid(),
+            Nome = "Test",
+            Descrizione = "Test",
+            Progressivo = 1,
+            Revisioni = new List<RevisioneDb>()
+        };
+        var rev1 = new RevisioneDb()
+        {
+            Id = Guid.NewGuid(), 
+            DocumentoId = doc.Id,
+            Motivazione = "Prova1",
+            Denominazione = "Prova1",
+        };
+        var rev2 = new RevisioneDb()
+        {
+            Id = Guid.NewGuid(), 
+            DocumentoId = doc.Id,
+            Motivazione = "Prova2",
+            Denominazione = "Prova2",
+        };
+        doc.Revisioni.Add(rev1);
+        doc.Revisioni.Add(rev2);
+        
+        db.Set<DocumentoDb>().Add(doc);
+        db.SaveChanges();
+    }
+}
