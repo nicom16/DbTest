@@ -1,6 +1,7 @@
 ﻿@page "/counter"
 @using DbTest.Infrastructure.EfCore.Context
 @using DbTest.Infrastructure.EfCore.DbClasses
+@using DbTest.Infrastructure.Mapster.Configurations
 @using Mapster
 @using Microsoft.EntityFrameworkCore
 @rendermode InteractiveServer
@@ -24,25 +25,12 @@
         
         using var scope = ScopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<DbTestContext>();
-        var docDtos = db.Set<DocumentoDb>().ProjectToType<DocumentoDto>();
+        var docDtos = db.Set<DocumentoDb>()
+            .ProjectToType<DocumentoDto>(DocumentoDbConfiguration.NoChildern);
         var query = docDtos.ToQueryString();
         var final = await docDtos.ToListAsync();
 
         int i = 0;
-    }
-
-    public class DocumentoDto
-    {
-        public Guid Id { get; set; }
-        public string Nome { get; set; }
-        public List<RevisioneDto> Revisioni { get; set; }
-    }
-
-    public class RevisioneDto
-    {
-        public Guid Id { get; private set; }
-        public Guid DocumentoId { get; private set; }
-        public string Motivazione { get; private set; }
     }
 
     private void IncrementCount()

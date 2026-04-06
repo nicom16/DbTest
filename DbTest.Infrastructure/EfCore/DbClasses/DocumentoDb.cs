@@ -16,3 +16,17 @@ public class RevisioneDb
     public string Motivazione { get; set; }
     public string Denominazione { get; set; }
 }
+
+public class DocumentoDto
+{
+    public Guid Id { get; set; }
+    public string Nome { get; set; }
+    public List<RevisioneDto> Revisioni { get; set; }
+}
+
+public class RevisioneDto
+{
+    public Guid Id { get; private set; }
+    public Guid DocumentoId { get; private set; }
+    public string Motivazione { get; private set; }
+}
